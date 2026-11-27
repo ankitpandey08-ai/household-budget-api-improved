@@ -1,0 +1,115 @@
+{
+  "info": {
+    "name": "Household concurrency",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/expenses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"item\": \"Rice\",\n  \"category\": \"Food\",\n  \"amount\": 12.5,\n  \"expenseDate\": \"2026-10-01\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.response.to.have.status(201);",
+              "pm.collectionVariables.set(\"id\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/expenses/{{id}}"
+      }
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/expenses/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"item\": \"Rice\",\n  \"category\": \"Food\",\n  \"amount\": 15,\n  \"expenseDate\": \"2026-10-01\",\n  \"expectedVersion\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Stale update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/expenses/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"item\": \"Rice\",\n  \"category\": \"Food\",\n  \"amount\": 20,\n  \"expenseDate\": \"2026-10-01\",\n  \"expectedVersion\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "List",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/expenses?category=Food&month=2026-10"
+      }
+    },
+    {
+      "name": "Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/budget/summary?month=2026-10"
+      }
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/expenses/{{id}}"
+      }
+    }
+  ]
+}
